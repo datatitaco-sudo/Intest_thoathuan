@@ -13,11 +13,12 @@
 const API_CONFIG = {
     appId: 'c048261a-e8f3-4223-926c-c9d81b4944c4',
     accessKey: 'V2-I2t0D-ulE7s-CJvBB-9g2Px-ZiRou-OIUI3-fquRd-YyJf4',
-    tableName: 'CtThoaThuan'
+    tableName: 'CtThoaThuan',
+    parentTable: 'ThoaThuan'
 };
 
 const FIELD_MAPPING = {
-    // ID: URL Param
+    // ID: Column Name (or URL Param fallback)
     'Sott': 'Sott',
     'LoaiThoaThuan': 'LoaiThoaThuan',
     'NgayKy': 'NgayKy',
@@ -35,80 +36,104 @@ const FIELD_MAPPING = {
 
 // --- Initialization ---
 window.onload = async function () {
-    // 1. Populate URL Params
-    populateHeaderFields();
-
-    // 2. Get ID for API
+    // 1. Get ID from URL
     const urlParams = new URLSearchParams(window.location.search);
     const sott = urlParams.get('Sott');
+
+    // 2. Initial Population from URL (Fast fallback)
+    populateHeaderFromParams(urlParams);
 
     if (sott) {
         // Generate QR Code
         generateQRCode(sott);
 
-        // Fetch Table Data
-        await loadTableData(sott);
+        // 3. Fetch Data (Parallel)
+        showLoading(true);
+        try {
+            await Promise.all([
+                loadParentData(sott),
+                loadTableData(sott)
+            ]);
+        } catch (err) {
+            console.error(err);
+        } finally {
+            showLoading(false);
+        }
     } else {
         console.warn('⚠️ No "Sott" parameter found in URL.');
     }
 };
 
-// --- 1. Populate Header Fields ---
-function populateHeaderFields() {
-    const urlParams = new URLSearchParams(window.location.search);
-
+// --- 1. Populate Header (Hybrid: Params + API) ---
+function populateHeaderFromParams(urlParams) {
     for (const [elementId, paramName] of Object.entries(FIELD_MAPPING)) {
         const value = urlParams.get(paramName);
-        const element = document.getElementById(elementId);
-        if (element && value) {
-            element.textContent = value;
-        }
+        if (value) updateElement(elementId, value);
     }
+}
 
-    // Special handling for Signature Mirroring
-    const daiDienVal = urlParams.get('DaiDien');
-    const sigElement = document.getElementById('DaiDien_Sig');
-    if (sigElement && daiDienVal) {
-        sigElement.textContent = daiDienVal;
+function updateElement(id, value) {
+    const element = document.getElementById(id);
+    if (element) {
+        element.textContent = value;
+        // Special: Signature Mirroring
+        if (id === 'DaiDien') {
+            const sig = document.getElementById('DaiDien_Sig');
+            if (sig) sig.textContent = value;
+        }
     }
 }
 
 // --- 2. API Data Loading ---
-async function loadTableData(sott) {
-    const selector = `Filter(${API_CONFIG.tableName}, [Sott]="${sott}")`;
-    showLoading(true);
+async function fetchAppSheetData(tableName, selector) {
+    console.log(`🔍 Fetching ${tableName} with selector: ${selector}`);
+    const url = `https://api.appsheet.com/api/v2/apps/${API_CONFIG.appId}/tables/${encodeURIComponent(tableName)}/Action`;
 
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'applicationAccessKey': API_CONFIG.accessKey,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            Action: 'Find',
+            Properties: { Selector: selector },
+            Rows: []
+        })
+    });
+
+    if (!response.ok) throw new Error(`API Error (${tableName}): ${response.status}`);
+    const data = await response.json();
+    return Array.isArray(data) ? data : (data.Rows || []);
+}
+
+async function loadParentData(sott) {
     try {
-        console.log(`🔍 Fetching ${API_CONFIG.tableName} with selector: ${selector}`);
+        const rows = await fetchAppSheetData(API_CONFIG.parentTable, `Filter(${API_CONFIG.parentTable}, [Sott]="${sott}")`);
+        if (rows.length > 0) {
+            const row = rows[0];
+            console.log('✅ Parent Data Loaded:', row);
 
-        const url = `https://api.appsheet.com/api/v2/apps/${API_CONFIG.appId}/tables/${encodeURIComponent(API_CONFIG.tableName)}/Action`;
-
-        const response = await fetch(url, {
-            method: 'POST',
-            headers: {
-                'applicationAccessKey': API_CONFIG.accessKey,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                Action: 'Find',
-                Properties: { Selector: selector },
-                Rows: []
-            })
-        });
-
-        if (!response.ok) throw new Error(`API Error: ${response.status}`);
-
-        const data = await response.json();
-        const rows = Array.isArray(data) ? data : (data.Rows || []);
-
-        console.log(`✅ Found ${rows.length} rows`);
-        renderTable(rows);
-
+            // Map API data to UI
+            for (const [elementId, colName] of Object.entries(FIELD_MAPPING)) {
+                if (row[colName]) {
+                    updateElement(elementId, row[colName]);
+                }
+            }
+        }
     } catch (error) {
-        console.error('❌ Error loading data:', error);
-        alert('Lỗi tải dữ liệu chi tiết. Vui lòng kiểm tra Console.');
-    } finally {
-        showLoading(false);
+        console.error('❌ Error loading parent data:', error);
+    }
+}
+
+async function loadTableData(sott) {
+    try {
+        const rows = await fetchAppSheetData(API_CONFIG.tableName, `Filter(${API_CONFIG.tableName}, [Sott]="${sott}")`);
+        console.log(`✅ Details Loaded: ${rows.length} rows`);
+        renderTable(rows);
+    } catch (error) {
+        console.error('❌ Error loading details:', error);
+        alert('Lỗi tải dữ liệu chi tiết.');
     }
 }
 
