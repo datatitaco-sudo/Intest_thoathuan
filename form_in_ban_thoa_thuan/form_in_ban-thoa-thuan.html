@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bản Thỏa Thuận</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+
+<body>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="page-container">
+        <!-- Text Area (Paper) -->
+        <div id="print-area">
+            <!-- Header Image -->
+            <div class="form-header" style="margin-bottom: 20px;">
+                <img src="header_img.png" alt="Header Banner" style="width: 100%; height: auto; display: block;">
+            </div>
+
+            <!-- Meta & Title -->
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                <div style="font-size: 11pt; font-weight: bold;">Số: <span id="Sott">...</span></div>
+                <div></div> <!-- Spacer -->
+            </div>
+
+            <div class="form-title text-center">
+                <h1 style="font-size: 20pt; margin: 0; color: #000;">BẢN THỎA THUẬN</h1>
+                <div style="font-size: 12pt; font-style: italic; font-weight: bold; margin-top: 5px;">(V/v: <span
+                        id="LoaiThoaThuan">...</span>)</div>
+            </div>
+
+            <div style="margin: 20px 0; font-style: italic;">
+                Căn cứ nhu cầu và khả năng hợp tác của hai bên.
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                Hôm nay, ngày <span id="NgayKy" style="font-weight: bold;">...</span>, tại Văn phòng Công ty TNHH Đầu tư
+                và Phát triển Thương mại Tín Tâm chúng tôi gồm có:
+            </div>
+
+            <!-- Party A (Static) -->
+            <div style="margin-bottom: 20px;">
+                <div class="section-row text-bold text-uppercase" style="margin-bottom: 10px;">BÊN A: CÔNG TY TNHH ĐẦU
+                    TƯ VÀ PHÁT TRIỂN THƯƠNG MẠI TÍN TÂM</div>
+                <div class="section-row">Địa chỉ: 65 Điện Biên Phủ, Phường Long Xuyên, Tỉnh An Giang</div>
+                <div class="section-row">- Điện thoại: 02963 95 99 77 - MST: 1602034463</div>
+                <div class="section-row">- Đại diện: Ông <span class="text-bold">HUỲNH THANH NHUẬN</span> - Chức vụ:
+                    Giám Đốc</div>
+            </div>
+
+            <!-- Party B (Dynamic) -->
+            <div style="margin-bottom: 30px;">
+                <div class="section-row text-bold" style="margin-bottom: 10px;">BÊN B: <span id="TenKH"
+                        class="text-uppercase">...</span></div>
+
+                <table class="info-table-clean">
+                    <tr>
+                        <td style="width: 100px; font-weight: bold;">Địa chỉ:</td>
+                        <td><span id="DiaChi">...</span></td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: bold;">Điện thoại:</td>
+                        <td>
+                            <span id="DienThoai">...</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: bold;">MST:</td>
+                        <td>
+                            <span id="MST" style="margin-right: 50px;">...</span>
+                            <span style="font-weight: bold;">CCCD:</span> <span id="CCCD">...</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: bold;">Đại diện:</td>
+                        <td><span id="DaiDien" class="text-uppercase">...</span></td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Article 1: Table -->
+            <div class="article-section">
+                <div class="article-title">ĐIỀU 1: HÀNG HÓA, QUY CÁCH & GIÁ BÁN</div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <colgroup>
+                            <col style="width: 50px;">
+                            <col style="width: auto;">
+                            <col style="width: 60px;">
+                            <col style="width: 70px;">
+                            <col style="width: 100px;">
+                            <col style="width: 130px;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>Stt</th>
+                                <th>Tên Sản Phẩm / Nội Dung</th>
+                                <th>ĐVT</th>
+                                <th>Số lượng</th>
+                                <th>Đơn giá</th>
+                                <th>Thành Tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <!-- JS Injection -->
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="5" class="text-right text-bold" style="border: 1px solid #000;">TỔNG CỘNG:
+                                </td>
+                                <td id="total-amount" class="text-right text-bold" style="border: 1px solid #000;">0
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="6" class="text-right text-bold" style="border: none; padding-top: 10px;">
+                                    <span id="amount-in-words"
+                                        style="font-style: italic; font-weight: normal;">...</span>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Article 2: Time -->
+            <div class="article-section">
+                <div class="article-title">ĐIỀU 2: THỜI GIAN THỰC HIỆN</div>
+                <div style="padding-left: 0;">
+                    Thời gian để bên B thực hiện từ ngày <span id="TuNgay" class="text-bold">...</span> đến ngày <span
+                        id="DenNgay" class="text-bold">...</span>
+                </div>
+            </div>
+
+            <!-- Article 3: Note/Discount -->
+            <div class="article-section">
+                <div class="article-title">ĐIỀU 3: CHIẾT KHẤU & GHI CHÚ</div>
+                <div style="font-style: italic; margin-bottom: 10px;">
+                    <div id="ChietKhau">...</div>
+                </div>
+                <div>
+                    <span class="text-bold">Ghi chú:</span> <span id="GhiChu">...</span>
+                </div>
+            </div>
+
+            <!-- Signatures -->
+            <div class="signature-section" style="margin-top: 50px;">
+                <div class="signature-block">
+                    <div class="signature-title">ĐẠI DIỆN BÊN A</div>
+                    <div class="signature-role">Giám đốc</div>
+                    <div style="height: 100px;"></div>
+                    <div class="text-bold text-uppercase">HUỲNH THANH NHUẬN</div>
+                </div>
+                <div class="signature-block">
+                    <div class="signature-title">ĐẠI DIỆN BÊN B</div>
+                    <div class="signature-role">Chủ cửa hàng</div>
+                    <div style="height: 100px;"></div>
+                    <div class="text-bold text-uppercase" id="DaiDien_Sig">...</div> <!-- ID for signature mirroring -->
+                </div>
+            </div>
+
+            <!-- QR Code (Bottom right or hidden? User asked for it but image doesn't show clearly. I'll include it small at bottom) -->
+            <div style="display: flex; justify-content: center; margin-top: 20px;">
+                <div id="qrcode"></div>
+            </div>
+
+        </div>
+
+        <!-- Controls Panel (Hidden when printing) -->
+        <div class="controls-panel">
+            <h3>Cấu Hình In</h3>
+
+            <div class="control-group">
+                <button class="btn-print" onclick="window.print()">🖨️ In Form</button>
+            </div>
+
+            <div class="control-group">
+                <label>Khổ Giấy</label>
+                <select id="paper-size" onchange="updatePaperSize()">
+                    <option value="A4">A4 (210mm x 297mm)</option>
+                    <option value="A5">A5 (148mm x 210mm)</option>
+                    <option value="Letter">Letter</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>Margin Top (mm)</label>
+                <input type="number" id="margin-top" value="20" onchange="updateMargins()">
+            </div>
+
+            <div class="control-group">
+                <label>Margin Left (mm)</label>
+                <input type="number" id="margin-left" value="15" onchange="updateMargins()">
+            </div>
+
+            <div class="control-group">
+                <label>Test Data (URL)</label>
+                <div style="font-size: 0.8em; color: #666; word-break: break-all;">
+                    <a href="?Sott=103_25.HĐMB.TITA&LoaiThoaThuan=Hợp Đồng Mua Bán&NgayKy=27/12/2025&TenKH=Công Ty TNHH ABC&DaiDien=Nguyễn Văn A&MST=0123456789&CCCD=123456789012&DiaChi=123 Đường Láng, Hà Nội&DienThoai=0901234567&ChietKhau=5%25&GhiChu=Giao hàng giờ hành chính&TuNgay=01/01/2026&DenNgay=31/12/2026"
+                        target="_self">Click to load FULL test data</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

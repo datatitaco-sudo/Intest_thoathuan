@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Generator - Tạo Form In</title>
+    <style>
+        :root {
+            --primary: #8b1450;
+            --bg: #f5f5f5;
+            --card: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .panel h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: normal;
+            cursor: pointer;
+            background: #f0f0f0;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .checkbox-group input:checked+span {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        #output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+            padding: 15px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            min-height: 400px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-copy {
+            background: #28a745;
+            margin-left: 10px;
+        }
+
+        .actions {
+            margin-top: 15px;
+            text-align: right;
+        }
+
+        .dynamic-list {
+            margin-top: 10px;
+        }
+
+        .dynamic-item {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 8px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .dynamic-item input {
+            padding: 8px;
+            font-size: 13px;
+        }
+
+        .btn-add,
+        .btn-remove {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+
+        .btn-remove {
+            background: #dc3545;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🖨️ Prompt Generator - Tạo Form In</h1>
+    <div class="container">
+        <!-- LEFT: Input Form -->
+        <div class="panel">
+            <h2>📝 Thông tin Form</h2>
+
+            <div class="form-group">
+                <label>Tên Form *</label>
+                <input type="text" id="formName" placeholder="VD: Phiếu nhập kho">
+            </div>
+
+            <div class="form-group">
+                <label>Loại Form *</label>
+                <select id="formType">
+                    <option value="A4">A4</option>
+                    <option value="A4+Bảng">A4 + Bảng</option>
+                    <option value="Label">Label (Nhãn)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Đơn vị</label>
+                <input type="text" id="unit" placeholder="VD: Phòng Kế toán">
+            </div>
+
+            <div class="form-group">
+                <label>Mã biểu mẫu</label>
+                <input type="text" id="formCode" placeholder="VD: BM-KT-01">
+            </div>
+
+            <div class="form-group">
+                <label>Link Logo</label>
+                <input type="text" id="logoUrl" placeholder="VD: https://vaschools.edu.vn/logo.png">
+            </div>
+
+            <h2 style="margin-top:20px;">📋 Các trường thông tin</h2>
+            <div id="fieldsContainer" class="dynamic-list">
+                <div class="dynamic-item">
+                    <input type="text" placeholder="Tên trường" class="field-name">
+                    <input type="text" placeholder="Nguồn (URL/API)" class="field-source">
+                    <input type="text" placeholder="ID element" class="field-id">
+                    <button class="btn btn-remove" onclick="removeField(this)">✕</button>
+                </div>
+            </div>
+            <button class="btn btn-add" onclick="addField()">+ Thêm trường</button>
+
+            <h2 style="margin-top:20px;">📊 Bảng dữ liệu</h2>
+            <div id="columnsContainer" class="dynamic-list">
+                <div class="dynamic-item">
+                    <input type="text" placeholder="Tên cột" class="col-name">
+                    <input type="text" placeholder="API Key" class="col-key">
+                    <span></span>
+                    <button class="btn btn-remove" onclick="removeColumn(this)">✕</button>
+                </div>
+            </div>
+            <button class="btn btn-add" onclick="addColumn()">+ Thêm cột</button>
+
+            <h2 style="margin-top:20px;">✍️ Chữ ký</h2>
+            <div class="form-group">
+                <input type="text" id="signatures" placeholder="VD: Người lập, Trưởng BP, Giám đốc">
+            </div>
+
+            <h2 style="margin-top:20px;">🔗 API</h2>
+            <div class="form-group">
+                <label>App ID</label>
+                <input type="text" id="apiAppId" placeholder="VD: abc123-def456-...">
+            </div>
+            <div class="form-group">
+                <label>Access Key</label>
+                <input type="text" id="apiAccessKey" placeholder="VD: V2-xxxxx-xxxxx-...">
+            </div>
+            <div class="form-group">
+                <label>Tên bảng</label>
+                <input type="text" id="apiTable" placeholder="VD: phieu_nhap">
+            </div>
+            <div class="form-group">
+                <label>Filter</label>
+                <input type="text" id="apiFilter" placeholder="VD: [id]=@id">
+            </div>
+            <div class="form-group">
+                <label>ID Test (để test API)</label>
+                <input type="text" id="apiTestId" placeholder="VD: ABC-001, PO-2024-001">
+            </div>
+            <div class="form-group">
+                <label>URL mẫu để test</label>
+                <input type="text" id="testUrl" placeholder="VD: file:///e:/folder/form_in_xxx.html?id=">
+            </div>
+
+            <h2 style="margin-top:20px;">🔧 Tính năng đặc biệt</h2>
+            <div class="checkbox-group">
+                <label><input type="checkbox" id="feat_qr"><span>QR Code</span></label>
+                <label><input type="checkbox" id="feat_checkbox"><span>Checkbox</span></label>
+                <label><input type="checkbox" id="feat_sum"><span>Tính tổng</span></label>
+                <label><input type="checkbox" id="feat_word"><span>Số → chữ</span></label>
+                <label><input type="checkbox" id="feat_loading" checked><span>Loading</span></label>
+                <label><input type="checkbox" id="feat_print" checked><span>Nút Print</span></label>
+                <label><input type="checkbox" id="feat_pagebreak" checked><span>Ngắt trang</span></label>
+                <label><input type="checkbox" id="feat_watermark"><span>Watermark</span></label>
+                <label><input type="checkbox" id="feat_mobile"><span>Responsive Mobile</span></label>
+            </div>
+
+            <div class="actions">
+                <button class="btn" style="background:#6c757d;" onclick="loadDemoData()">📋 Demo: Biên bản bàn giao
+                    kho</button>
+                <button class="btn" onclick="generatePrompt()">🚀 Tạo Prompt</button>
+            </div>
+        </div>
+
+        <!-- RIGHT: Output -->
+        <div class="panel">
+            <h2>📤 Prompt đã tạo</h2>
+            <div id="output">Nhập thông tin và nhấn "Tạo Prompt" để xem kết quả...</div>
+            <div class="actions">
+                <button class="btn btn-copy" onclick="copyPrompt()">📋 Copy Prompt</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function addField() {
+            const container = document.getElementById('fieldsContainer');
+            const div = document.createElement('div');
+            div.className = 'dynamic-item';
+            div.innerHTML = `
+                <input type="text" placeholder="Tên trường" class="field-name">
+                <input type="text" placeholder="Nguồn (URL/API)" class="field-source">
+                <input type="text" placeholder="ID element" class="field-id">
+                <button class="btn btn-remove" onclick="removeField(this)">✕</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeField(btn) {
+            btn.parentElement.remove();
+        }
+
+        function addColumn() {
+            const container = document.getElementById('columnsContainer');
+            const div = document.createElement('div');
+            div.className = 'dynamic-item';
+            div.innerHTML = `
+                <input type="text" placeholder="Tên cột" class="col-name">
+                <input type="text" placeholder="API Key" class="col-key">
+                <span></span>
+                <button class="btn btn-remove" onclick="removeColumn(this)">✕</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeColumn(btn) {
+            btn.parentElement.remove();
+        }
+
+        function generatePrompt() {
+            const formName = document.getElementById('formName').value || '[Tên form]';
+            const formType = document.getElementById('formType').value;
+            const unit = document.getElementById('unit').value || '[Phòng...]';
+            const formCode = document.getElementById('formCode').value || '';
+            const logoUrl = document.getElementById('logoUrl').value || '';
+            const signatures = document.getElementById('signatures').value || 'Người lập, Trưởng BP';
+            const apiAppId = document.getElementById('apiAppId').value || '';
+            const apiAccessKey = document.getElementById('apiAccessKey').value || '';
+            const apiTable = document.getElementById('apiTable').value || '';
+            const apiFilter = document.getElementById('apiFilter').value || '';
+            const apiTestId = document.getElementById('apiTestId').value || '';
+            const testUrl = document.getElementById('testUrl').value || '';
+
+            // Fields
+            let fieldsText = '';
+            document.querySelectorAll('#fieldsContainer .dynamic-item').forEach(item => {
+                const name = item.querySelector('.field-name').value;
+                const src = item.querySelector('.field-source').value;
+                const id = item.querySelector('.field-id').value;
+                if (name) {
+                    fieldsText += `- ${name} - Nguồn: ${src || '...'} -> ID: ${id || '...'}\n`;
+                }
+            });
+            if (!fieldsText) fieldsText = '- [Tên trường] - Nguồn: [...] -> ID: [...]\n';
+
+            // Columns
+            let columnsText = '| STT |';
+            let mappingText = '';
+            const cols = document.querySelectorAll('#columnsContainer .dynamic-item');
+            cols.forEach(item => {
+                const name = item.querySelector('.col-name').value;
+                const key = item.querySelector('.col-key').value;
+                if (name) {
+                    columnsText += ` ${name} |`;
+                    mappingText += `- Cột ${name} -> Lấy từ Key: ${key || '...'}\n`;
+                }
+            });
+            if (cols.length === 0 || !mappingText) {
+                columnsText = '| STT | [Tên Cột 1] | [Tên Cột 2] | ... |';
+                mappingText = '- Cột [Tên Cột] -> Lấy từ Key: [...]\n';
+            }
+
+            // Features
+            const features = [];
+            if (document.getElementById('feat_qr').checked) features.push('[x] QR Code');
+            else features.push('[ ] QR Code');
+            if (document.getElementById('feat_checkbox').checked) features.push('[x] Checkbox');
+            else features.push('[ ] Checkbox');
+            if (document.getElementById('feat_sum').checked) features.push('[x] Tính tổng');
+            else features.push('[ ] Tính tổng');
+            if (document.getElementById('feat_word').checked) features.push('[x] Số → chữ');
+            else features.push('[ ] Số → chữ');
+            if (document.getElementById('feat_loading').checked) features.push('[x] Hiệu ứng loading khi call API');
+            else features.push('[ ] Hiệu ứng loading khi call API');
+            if (document.getElementById('feat_print').checked) features.push('[x] Nút Print & Panel cấu hình khổ giấy/margin');
+            else features.push('[ ] Nút Print & Panel cấu hình khổ giấy/margin');
+            if (document.getElementById('feat_pagebreak').checked) features.push('[x] Xử lý ngắt trang (header lặp lại, chữ ký không bị cắt)');
+            else features.push('[ ] Xử lý ngắt trang (header lặp lại, chữ ký không bị cắt)');
+            if (document.getElementById('feat_watermark').checked) features.push('[x] Watermark (BẢN SAO / DRAFT)');
+            else features.push('[ ] Watermark (BẢN SAO / DRAFT)');
+            if (document.getElementById('feat_mobile').checked) features.push('[x] Responsive cho Mobile');
+            else features.push('[ ] Responsive cho Mobile');
+
+            // Build prompt
+            let prompt = `# TẠO FORM IN: ${formName}
+
+## Thông tin
+- Loại: ${formType}
+- Đơn vị: ${unit}
+- Mã biểu mẫu: ${formCode || '(không có)'}
+- Logo: ${logoUrl || '[Chưa có link]'}
+
+## Các trường thông tin
+*Format: [Tên trường] - Nguồn: [URL Param / API Key] -> Gán vào ID: [#element_id]*
+${fieldsText}
+## Bảng (nếu có)
+${columnsText}
+*Mapping (Bắt buộc):*
+${mappingText}
+## Chữ ký
+- ${signatures}
+
+## API (nếu cần)
+- App ID: ${apiAppId || '[YOUR_APP_ID]'}
+- Access Key: ${apiAccessKey || '[YOUR_ACCESS_KEY]'}
+- Bảng: ${apiTable || '[tên_bảng]'}
+- Filter: ${apiFilter || '[điều kiện]'}
+- ID Test: ${apiTestId || '(chưa có)'}
+- URL Test: ${testUrl ? testUrl + apiTestId : '(chưa có)'}
+
+## URL Params
+- id: ID của bản ghi chính
+
+## Đặc biệt
+${features.map(f => '- ' + f).join('\n')}
+`;
+
+            document.getElementById('output').textContent = prompt;
+        }
+
+        function copyPrompt() {
+            const text = document.getElementById('output').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ Đã copy prompt vào clipboard!');
+            });
+        }
+
+        function loadDemoData() {
+            // Form info
+            document.getElementById('formName').value = 'Biên bản bàn giao tài sản / hàng hoá';
+            document.getElementById('formType').value = 'A4+Bảng';
+            document.getElementById('unit').value = 'Phòng CSVC';
+            document.getElementById('formCode').value = 'BB-BG-001';
+            document.getElementById('logoUrl').value = 'https://vaschools.edu.vn/wp-content/uploads/2025/05/LogoKyLan-01.png';
+
+            // API info
+            document.getElementById('apiAppId').value = 'd27f3d53-bf64-4ece-9f51-96271d5ca8c0';
+            document.getElementById('apiAccessKey').value = 'V2-Xu3qJ-aLcv8-xT1b5-3Tu9x-gNzdq-77ZhM-eD4Df-rRd3D';
+            document.getElementById('apiTable').value = 'tai_san_nx';
+            document.getElementById('apiFilter').value = 'Filter(tai_san_nx, [so_phieu_nx]="${id_don_hang}")';
+            document.getElementById('apiTestId').value = 'PO-2024-00123';
+            document.getElementById('testUrl').value = 'file:///e:/1.project_importan/form_in_va/form_in_bien_ban_ban_giao_kho.html?id_don_hang=';
+
+            // Signatures
+            document.getElementById('signatures').value = 'Bên giao (A), Bên nhận (B), Phòng CSVC, Trưởng đơn vị';
+
+            // Clear and add fields
+            const fieldsContainer = document.getElementById('fieldsContainer');
+            fieldsContainer.innerHTML = '';
+            const fields = [
+                { name: 'Số biên bản', source: 'URL: so_bien_ban', id: '#soBienBan' },
+                { name: 'Người bàn giao', source: 'URL: nguoi_ban_giao', id: '#nguoiBanGiao' },
+                { name: 'Bộ phận bàn giao', source: 'URL: bo_phan_ban_giao', id: '#boPhanBanGiao' },
+                { name: 'Người nhận bàn giao', source: 'URL: nguoi_nhan_ban_giao', id: '#nguoiNhanBanGiao' },
+                { name: 'Bộ phận nhận', source: 'URL: bo_phan_phong_ban_nhan', id: '#boPhanPhongBanNhan' },
+                { name: 'Cơ sở bàn giao', source: 'URL: co_so_ban_giao', id: '#coSoBanGiao' },
+                { name: 'Khu vực/Vị trí', source: 'URL: khu_vuc', id: '#khuVuc' },
+                { name: 'Hạng mục bàn giao', source: 'URL: ly_do', id: '#lyDo' }
+            ];
+            fields.forEach(f => {
+                const div = document.createElement('div');
+                div.className = 'dynamic-item';
+                div.innerHTML = `
+                    <input type="text" placeholder="Tên trường" class="field-name" value="${f.name}">
+                    <input type="text" placeholder="Nguồn (URL/API)" class="field-source" value="${f.source}">
+                    <input type="text" placeholder="ID element" class="field-id" value="${f.id}">
+                    <button class="btn btn-remove" onclick="removeField(this)">✕</button>
+                `;
+                fieldsContainer.appendChild(div);
+            });
+
+            // Clear and add columns
+            const columnsContainer = document.getElementById('columnsContainer');
+            columnsContainer.innerHTML = '';
+            const columns = [
+                { name: 'Mã tài sản', key: 'ma_tai_san' },
+                { name: 'Tên tài sản', key: 'ten_tai_san' },
+                { name: 'Mô tả (Model, Thương hiệu)', key: 'mo_ta' },
+                { name: 'Hình ảnh', key: 'hinh_anh' },
+                { name: 'ĐVT', key: 'don_vi_tinh' },
+                { name: 'SL', key: 'so_luong' },
+                { name: 'Ghi chú', key: 'ghi_chu' }
+            ];
+            columns.forEach(c => {
+                const div = document.createElement('div');
+                div.className = 'dynamic-item';
+                div.innerHTML = `
+                    <input type="text" placeholder="Tên cột" class="col-name" value="${c.name}">
+                    <input type="text" placeholder="API Key" class="col-key" value="${c.key}">
+                    <span></span>
+                    <button class="btn btn-remove" onclick="removeColumn(this)">✕</button>
+                `;
+                columnsContainer.appendChild(div);
+            });
+
+            // Features
+            document.getElementById('feat_loading').checked = true;
+            document.getElementById('feat_print').checked = true;
+            document.getElementById('feat_pagebreak').checked = true;
+
+            alert('✅ Đã tải dữ liệu demo "Biên bản bàn giao kho"!');
+        }
+    </script>
+</body>
+
+</html>
